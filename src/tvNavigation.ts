@@ -188,9 +188,21 @@ export function installTvNavigation(): void {
 
   window.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (isTyping(event.target)) return;
-    if (inWatchingPlayer()) return; // the player owns arrows/space/Enter while watching
     const keyDirection = KEY_DIRECTION[event.key] || KEYCODE_DIRECTION[event.keyCode];
+    if (isTyping(event.target)) {
+      // A soft keyboard has no real Tab key on a TV remote. Let Up/Down leave
+      // single-line text fields to reach the dialog's action buttons. Left/
+      // Right keep moving the caret, and range/select controls keep their keys.
+      const target = event.target;
+      const singleLineInput = target instanceof HTMLInputElement &&
+        !["range", "checkbox", "radio", "button", "submit", "reset"].includes(target.type);
+      if (singleLineInput && (keyDirection === "up" || keyDirection === "down")) {
+        event.preventDefault();
+        move(keyDirection);
+      }
+      return;
+    }
+    if (inWatchingPlayer()) return; // the player owns arrows/space/Enter while watching
     if (keyDirection) {
       event.preventDefault();
       move(keyDirection);
