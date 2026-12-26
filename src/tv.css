@@ -31,12 +31,12 @@ html.hg-tv select.hgtv-focus {
   z-index: 8 !important;
 }
 
-/* Touch-size bottom navigation is too small at 3 metres with a remote. */
+/* Touch-size bottom navigation is too small at 3 metres with a remote.
+ * App.tsx computes both the content bottom inset and the bar's own padding
+ * from --sab. Giving it 24px keeps them in sync while raising the bar to
+ * 64px (or 74px with icons). */
 html.hg-tv .win-root {
-  --tabbar-h: 64px !important;
-}
-html.hg-tv .hg-tabbar > div {
-  height: 64px !important;
+  --sab: 24px !important;
 }
 html.hg-tv .hg-tabbar button {
   min-width: 64px;
