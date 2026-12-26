@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@noriginmedia/norigin-spatial-navigation':
+        specifier: 3.4.0
+        version: 3.4.0(react@19.2.6)
       '@tauri-apps/api':
         specifier: ^2.12.4
         version: 2.12.4
@@ -706,6 +709,17 @@ packages:
     os: [linux]
     libc: [glibc]
 
+  '@noriginmedia/norigin-spatial-navigation-core@4.2.1':
+    resolution: {integrity: sha512-nemrd7fpdPRi6uchdGQiPIXFHRO/7PTORj+3jDjZCSvsnQ09wMb8s5babnc08E91+A5/JXwqpWEJ7txfRUp8Kw==}
+
+  '@noriginmedia/norigin-spatial-navigation-react@3.3.0':
+    resolution: {integrity: sha512-YmiXFkczmfRTz6vmVmQoNhryi0j/09Ez77RPdCM2/VmXo7XcTVIYhrrQIqXkslLe2BzM2/k6ITqwTGhl2B/GTg==}
+    peerDependencies:
+      react: '>=16.8.0'
+
+  '@noriginmedia/norigin-spatial-navigation@3.4.0':
+    resolution: {integrity: sha512-c2Ol17bHFL2uIXxqedqRyI/V0TC0/TewQYlAW+zNqPnDKPf3M1SyWN/FabYDzlrMRHTTsphVE3D68Swa2WfsRg==}
+
   '@rolldown/pluginutils@1.0.0-beta.47':
     resolution: {integrity: sha512-8QagwMH3kNCuzD8EWL8R2YPW5e4OrHNSAHRFDdmFqEwEaD/KcNKjVoumo+gP2vW5eKB2UPbM6vTYiGZX0ixLnw==}
 
@@ -1284,6 +1298,9 @@ packages:
 
   linkify-it@6.1.0:
     resolution: {integrity: sha512-wJ/TwpSDTLepCrQoYWYIExIKg5Zchex2Nn5yk2mFnB+6PtdkHtyLx742md9csRjjOnGkKIS/RrbY7l8D6gT9Vw==}
+
+  lodash-es@4.18.1:
+    resolution: {integrity: sha512-J8xewKD/Gk22OZbhpOVSwcs60zhd95ESDwezOFuA3/099925PdHJ7OFHNTGtajL3AlZkykD32HykiMo+BIBI8A==}
 
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
@@ -2197,6 +2214,23 @@ snapshots:
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     optional: true
 
+  '@noriginmedia/norigin-spatial-navigation-core@4.2.1':
+    dependencies:
+      lodash-es: 4.18.1
+
+  '@noriginmedia/norigin-spatial-navigation-react@3.3.0(react@19.2.6)':
+    dependencies:
+      '@noriginmedia/norigin-spatial-navigation-core': 4.2.1
+      lodash-es: 4.18.1
+      react: 19.2.6
+
+  '@noriginmedia/norigin-spatial-navigation@3.4.0(react@19.2.6)':
+    dependencies:
+      '@noriginmedia/norigin-spatial-navigation-core': 4.2.1
+      '@noriginmedia/norigin-spatial-navigation-react': 3.3.0(react@19.2.6)
+    transitivePeerDependencies:
+      - react
+
   '@rolldown/pluginutils@1.0.0-beta.47': {}
 
   '@rollup/rollup-android-arm-eabi@4.67.4':
@@ -2625,6 +2659,8 @@ snapshots:
   linkify-it@6.1.0:
     dependencies:
       uc.micro: 3.0.0
+
+  lodash-es@4.18.1: {}
 
   lru-cache@5.1.1:
     dependencies:

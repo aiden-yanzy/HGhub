@@ -24,6 +24,7 @@
     "android:build": "tauri android build"
   },
   "dependencies": {
+    "@noriginmedia/norigin-spatial-navigation": "3.4.0",
     "@tauri-apps/api": "^2.12.4",
     "clsx": "2.1.1",
     "hls.js": "1.6.19",

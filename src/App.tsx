@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore, type Tab } from "./store";
-import { isMobile } from "./environment";
+import { isMobile, isTv } from "./environment";
+import TvApp from "./tv/TvApp";
 import { DesktopRail, DesktopTitleBar } from "./components/DesktopChrome";
 import ResizeHandles from "./components/ResizeHandles";
 import Plugins from "./pages/Plugins";
@@ -25,7 +26,10 @@ import ImmersiveHome from "./plugins/ImmersiveHome";
 import { runBack } from "./back";
 import { addPluginListener, invoke } from "@tauri-apps/api/core";
 import { IHome, IHomeF, ISearch, IGrid, IGridF, IUser, IUserF } from "./icons";
-export default function App() { return <HostProvider><Application/></HostProvider>; }
+export default function App() {
+  if (isTv) return <TvApp />;
+  return <HostProvider><Application/></HostProvider>;
+}
 function Application() {
   const app=useStore(),host=useHost(),[collapsed,setCollapsed]=useState(false),top=app.stack[app.stack.length-1];
   const backRef=useRef(()=>{});

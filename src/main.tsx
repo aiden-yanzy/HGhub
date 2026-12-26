@@ -7,8 +7,9 @@ import App from "./App";
 import { AppProvider } from "./store";
 import { invoke } from "@tauri-apps/api/core";
 import { installTvNavigation } from "./tvNavigation";
+import { isTv } from "./environment";
 
-installTvNavigation();
+if (!isTv) installTvNavigation();
 
 
 /* 运行期错误统一落到 debug.log，便于自查 */
@@ -22,10 +23,11 @@ window.addEventListener("unhandledrejection", (e) => {
   report("reject", String((e.reason && (e.reason.stack || e.reason.message)) || e.reason));
 });
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <AppProvider>
-      <App />
-    </AppProvider>
-  </React.StrictMode>,
+const app = (
+  <AppProvider>
+    <App />
+  </AppProvider>
 );
+// The TV WebView is a slow device: avoid StrictMode's double mount and use the
+// dedicated TV shell instead of the old mobile UI + spatial-navigation shim.
+ReactDOM.createRoot(document.getElementById("root")!).render(isTv ? app : <React.StrictMode>{app}</React.StrictMode>);
