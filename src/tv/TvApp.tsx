@@ -159,6 +159,7 @@ export default function TvApp() {
   const [importMsg, setImportMsg] = useState("");
   const [now, setNow] = useState(() => new Date());
   const [booted, setBooted] = useState(false);
+  const lastSourceCount = useRef(0);
   const returnFocus = useRef<string | null>(null);
   const backRef = useRef<() => void>(() => {});
   const sourcesRef = useRef(sources);
@@ -210,6 +211,13 @@ export default function TvApp() {
     if (!sources.length) focusSoon("home-install", 160);
     else focusSoon("home-hero-cta", 160);
   }, [booted, sourcesLoading, sources.length]);
+
+  useEffect(() => {
+    // First-run onboarding: after importing plugins from the empty state, move
+    // focus from the (now removed) import button into the fresh home hero.
+    if (sources.length > 0 && lastSourceCount.current === 0) focusSoon("home-hero-cta", 420);
+    lastSourceCount.current = sources.length;
+  }, [sources.length]);
 
   const installPoisonhs = useCallback(async () => {
     if (importBusy) return;
