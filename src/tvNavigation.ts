@@ -73,6 +73,18 @@ function visualFor(el: HTMLElement): HTMLElement {
   return el;
 }
 
+function scrollableAncestor(el: HTMLElement, horizontal: boolean): HTMLElement | null {
+  let node = el.parentElement;
+  while (node && node !== document.body) {
+    const style = getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    const scrolls = horizontal ? node.scrollWidth > node.clientWidth + 1 : node.scrollHeight > node.clientHeight + 1;
+    if (/(auto|scroll)/.test(overflow) && scrolls) return node;
+    node = node.parentElement;
+  }
+  return null;
+}
+
 export function installTvNavigation(): void {
   if (!isTv) return;
   document.documentElement.classList.add("hg-tv");
@@ -126,7 +138,8 @@ export function installTvNavigation(): void {
 
   const move = (direction: Direction): void => {
     const root = activeScope() || document;
-    const list = candidates(root);
+    const all = candidates(root);
+    const list = all;
     if (!list.length) return;
     const active = document.activeElement;
     if (!(active instanceof HTMLElement) || !list.includes(active)) {
@@ -138,25 +151,38 @@ export function installTvNavigation(): void {
     let bestScore = Number.POSITIVE_INFINITY;
     const horizontal = direction === "left" || direction === "right";
     const forward = direction === "right" || direction === "down";
-    for (const candidate of list) {
-      if (candidate === active) continue;
-      const to = center(candidate);
-      const primary = horizontal ? (to.x - from.x) * (forward ? 1 : -1) : (to.y - from.y) * (forward ? 1 : -1);
-      if (primary <= 4) continue;
-      const secondary = horizontal ? Math.abs(to.y - from.y) : Math.abs(to.x - from.x);
-      const overlap = horizontal
-        ? Math.max(0, Math.min(from.bottom, to.bottom) - Math.max(from.top, to.top))
-        : Math.max(0, Math.min(from.right, to.right) - Math.max(from.left, to.left));
-      // Prefer controls in the same row/column. If none overlap, the nearest
-      // cross-axis neighbour wins, which makes irregular grids navigable.
-      const score = overlap > 0
-        ? primary + secondary * 0.7 - Math.min(overlap, 48) * 0.25
-        : primary + secondary * 4;
-      if (score < bestScore) {
-        bestScore = score;
-        best = candidate;
+    const pick = (pool: HTMLElement[]) => {
+      let winner: HTMLElement | null = null;
+      let winnerScore = Number.POSITIVE_INFINITY;
+      for (const candidate of pool) {
+        if (candidate === active) continue;
+        const to = center(candidate);
+        const primary = horizontal ? (to.x - from.x) * (forward ? 1 : -1) : (to.y - from.y) * (forward ? 1 : -1);
+        if (primary <= 4) continue;
+        const secondary = horizontal ? Math.abs(to.y - from.y) : Math.abs(to.x - from.x);
+        const overlap = horizontal
+          ? Math.max(0, Math.min(from.bottom, to.bottom) - Math.max(from.top, to.top))
+          : Math.max(0, Math.min(from.right, to.right) - Math.max(from.left, to.left));
+        // Prefer controls in the same row/column. If none overlap, the nearest
+        // cross-axis neighbour wins, which makes irregular grids navigable.
+        const score = overlap > 0
+          ? primary + secondary * 0.7 - Math.min(overlap, 48) * 0.25
+          : primary + secondary * 4;
+        if (score < winnerScore) {
+          winnerScore = score;
+          winner = candidate;
+        }
       }
+      return winner;
+    };
+    // Inside a scrollable list (e.g. the plugin import preview), stay in that
+    // list and let the browser scroll it. Otherwise the action button directly
+    // below the viewport would win over the next off-screen list row.
+    const container = scrollableAncestor(active, horizontal);
+    if (container) {
+      best = pick(all.filter((candidate) => container.contains(candidate)));
     }
+    if (!best) best = pick(list);
     if (best) focusEl(best);
   };
 
