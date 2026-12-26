@@ -8,7 +8,8 @@ html.hg-tv body {
   overscroll-behavior: none;
 }
 
-html.hg-tv .hgtv-focus {
+html.hg-tv .hgtv-focus,
+html.hg-tv [data-hgtv-focus] {
   outline: 4px solid #ffffff !important;
   outline-offset: 3px !important;
   box-shadow: inset 0 0 0 4px rgba(8, 83, 124, 0.92), 0 0 0 3px #60cdff, 0 0 26px rgba(96, 205, 255, 0.75) !important;
@@ -16,13 +17,17 @@ html.hg-tv .hgtv-focus {
   z-index: 6 !important;
 }
 
-html.hg-tv label.hgtv-focus {
+html.hg-tv label.hgtv-focus,
+html.hg-tv label[data-hgtv-focus] {
   color: var(--p-on) !important;
 }
 
 html.hg-tv input.hgtv-focus:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.hg-tv input[data-hgtv-focus]:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 html.hg-tv textarea.hgtv-focus,
-html.hg-tv select.hgtv-focus {
+html.hg-tv textarea[data-hgtv-focus],
+html.hg-tv select.hgtv-focus,
+html.hg-tv select[data-hgtv-focus] {
   outline: 4px solid #ffffff !important;
   outline-offset: 3px !important;
   box-shadow: 0 0 0 3px #60cdff, 0 0 24px rgba(96, 205, 255, 0.7) !important;
@@ -76,7 +81,9 @@ html.hg-tv .hpp-status {
 
 /* The app uses hover on desktop; TV screens only have focus. */
 html.hg-tv .hpp-media-card.hgtv-focus .hpp-poster img,
-html.hg-tv .hpp-media-card.hgtv-focus .hpp-poster span {
+html.hg-tv .hpp-media-card.hgtv-focus .hpp-poster span,
+html.hg-tv .hpp-media-card[data-hgtv-focus] .hpp-poster img,
+html.hg-tv .hpp-media-card[data-hgtv-focus] .hpp-poster span {
   transform: scale(1.045);
 }
 

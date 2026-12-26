@@ -94,19 +94,49 @@ export function installTvNavigation(): void {
     const next = el ? visualFor(el) : null;
     if (marked === next) return;
     marked?.classList.remove("hgtv-focus");
+    marked?.removeAttribute("data-hgtv-focus");
     marked = next;
     marked?.classList.add("hgtv-focus");
+    marked?.setAttribute("data-hgtv-focus", "true");
+  };
+
+  // TV convention: focus-moving over a category/source switcher previews that
+  // choice without a second OK press. Short debounce avoids firing requests
+  // when the user holds or rolls quickly through the list.
+  let autoSelectTimer = 0;
+  let autoSelectTarget: HTMLElement | null = null;
+  const cancelAutoSelect = () => {
+    window.clearTimeout(autoSelectTimer);
+    autoSelectTimer = 0;
+    autoSelectTarget = null;
+  };
+  const scheduleAutoSelect = (el: HTMLElement) => {
+    cancelAutoSelect();
+    const marker = el.closest<HTMLElement>("[data-tv-autoselect]");
+    if (!marker || marker.getAttribute("aria-pressed") === "true" || marker.getAttribute("aria-selected") === "true") return;
+    autoSelectTarget = marker;
+    autoSelectTimer = window.setTimeout(() => {
+      if (autoSelectTarget !== marker || document.activeElement !== marker) return;
+      autoSelectTimer = 0;
+      autoSelectTarget = null;
+      marker.click();
+    }, 180);
   };
 
   document.addEventListener(
     "focusin",
     (event) => {
       const target = event.target instanceof Element ? event.target.closest<HTMLElement>(CANDIDATE_SELECTOR) : null;
-      if (target) mark(target);
+      cancelAutoSelect();
+      if (target) {
+        mark(target);
+        scheduleAutoSelect(target);
+      }
     },
     true,
   );
   document.addEventListener("focusout", () => {
+    cancelAutoSelect();
     window.setTimeout(() => {
       if (!document.activeElement || document.activeElement === document.body) mark(null);
     }, 0);
@@ -197,6 +227,7 @@ export function installTvNavigation(): void {
   const onClick = (event: MouseEvent) => {
     if (event.detail !== 0) return; // mouse/touch click; keyboard and DOM click have detail 0
     if (isTyping(event.target)) return;
+    if (event.target instanceof Element && event.target.closest("[data-tv-autoselect]")) return;
     window.setTimeout(() => {
       if (!inWatchingPlayer()) focusFirstIfLost();
     }, 420);
