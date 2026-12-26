@@ -1,0 +1,87 @@
+/*
+ * TV mode: D-pad focus has to be visible on Chrome 66 WebView, where
+ * :focus-visible and :has() are unavailable. tvNavigation.ts adds the class
+ * to the focused control (or its wrapping label for radios/checkboxes).
+ */
+html.hg-tv,
+html.hg-tv body {
+  overscroll-behavior: none;
+}
+
+html.hg-tv .hgtv-focus {
+  outline: 4px solid #ffffff !important;
+  outline-offset: 3px !important;
+  box-shadow: inset 0 0 0 4px rgba(8, 83, 124, 0.92), 0 0 0 3px #60cdff, 0 0 26px rgba(96, 205, 255, 0.75) !important;
+  background-color: rgba(96, 205, 255, 0.16) !important;
+  z-index: 6 !important;
+}
+
+html.hg-tv label.hgtv-focus {
+  color: var(--p-on) !important;
+}
+
+html.hg-tv input.hgtv-focus:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.hg-tv textarea.hgtv-focus,
+html.hg-tv select.hgtv-focus {
+  outline: 4px solid #ffffff !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 3px #60cdff, 0 0 24px rgba(96, 205, 255, 0.7) !important;
+  background-color: var(--p-s1) !important;
+  color: var(--p-on) !important;
+  z-index: 8 !important;
+}
+
+/* Touch-size bottom navigation is too small at 3 metres with a remote. */
+html.hg-tv .win-root {
+  --tabbar-h: 64px !important;
+}
+html.hg-tv .hg-tabbar > div {
+  height: 64px !important;
+}
+html.hg-tv .hg-tabbar button {
+  min-width: 64px;
+  border-radius: 10px;
+  outline: none;
+}
+html.hg-tv .hg-tabbar button > span {
+  font-size: 16px !important;
+  line-height: 1.1 !important;
+}
+html.hg-tv .hg-tabbar button svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* Larger hit area + readable status text on the plugin/source screens. */
+html.hg-tv .hpp-page {
+  font-size: 16px;
+}
+html.hg-tv .hpp-page button,
+html.hg-tv .hpp-page summary {
+  min-height: 44px;
+}
+html.hg-tv .hpp-media-card strong {
+  font-size: 15px;
+}
+html.hg-tv .hpp-media-card p {
+  font-size: 12px;
+}
+html.hg-tv .hpp-plugin-heading h3 {
+  font-size: 17px;
+}
+html.hg-tv .hpp-plugin > p,
+html.hg-tv .hpp-status {
+  font-size: 13px;
+}
+
+/* The app uses hover on desktop; TV screens only have focus. */
+html.hg-tv .hpp-media-card.hgtv-focus .hpp-poster img,
+html.hg-tv .hpp-media-card.hgtv-focus .hpp-poster span {
+  transform: scale(1.045);
+}
+
+/* Keep the focus ring away from the cropped edges of horizontal scrollers. */
+html.hg-tv .hpp-preview-strip,
+html.hg-tv .hpp-scroll {
+  scroll-padding: 16px;
+}
